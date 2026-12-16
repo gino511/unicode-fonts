@@ -28,6 +28,8 @@ button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:9px 14px;
 .row .name{width:78px;flex:none;font-size:12px;color:var(--sub)}
 .row .txt{flex:1;font-size:19px;word-break:break-all;min-height:28px}
 .row button{background:var(--chip);color:var(--text);padding:6px 12px;font-size:14px}
+.row .pin{background:transparent;padding:6px 4px;font-size:16px;line-height:1}
+.row .pin.off{opacity:.3;filter:grayscale(1)}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#222;color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:.92}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -65,7 +67,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:4px 0 18px}
 <div id="symbols"></div>
 </section>
 </main>
-<footer>v1.0.5</footer>
+<footer>v1.0.6</footer>
 <div id="toast">已複製</div>
 
 <script>
@@ -215,23 +217,55 @@ var groups=[
 ];
 var styles=[];
 var box=$('fonts');
-groups.forEach(function(g){
-  var h=document.createElement('div');h.className='ghead';h.textContent=g[0];
-  box.appendChild(h);
-  g[1].forEach(function(name){
-    var st=[name,styleMap[name]];
-    var r=document.createElement('div');r.className='row';
-    r.innerHTML='<div class="name"></div><div class="txt"></div><button>複製</button>';
-    r.children[0].textContent=name;
-    r.children[2].onclick=function(){copyText(r.children[1].textContent)};
-    box.appendChild(r);st.push(r);styles.push(st);
+var PIN_KEY='unicode-fonts-pinned';
+var pinned;
+try{
+  var saved=localStorage.getItem(PIN_KEY);
+  pinned=saved===null?['上標','無襯線粗']:JSON.parse(saved);
+  if(!Array.isArray(pinned))pinned=[];
+}catch(e){pinned=['上標','無襯線粗']}
+pinned=pinned.filter(function(n){return styleMap[n]});
+function savePinned(){try{localStorage.setItem(PIN_KEY,JSON.stringify(pinned))}catch(e){}}
+function togglePin(name){
+  var i=pinned.indexOf(name);
+  if(i>=0)pinned.splice(i,1);else pinned.push(name);
+  savePinned();buildFonts();renderFonts();
+}
+function addRow(name){
+  var st=[name,styleMap[name]];
+  var r=document.createElement('div');r.className='row';
+  r.innerHTML='<div class="name"></div><div class="txt"></div><button class="pin" type="button">📌</button><button>複製</button>';
+  r.children[0].textContent=name;
+  var isPinned=pinned.indexOf(name)>=0;
+  var pinBtn=r.children[2];
+  if(!isPinned)pinBtn.classList.add('off');
+  pinBtn.title=isPinned?'取消釘選':'釘選';
+  pinBtn.setAttribute('aria-label',(isPinned?'取消釘選 ':'釘選 ')+name);
+  pinBtn.onclick=function(){togglePin(name)};
+  r.children[3].onclick=function(){copyText(r.children[1].textContent)};
+  box.appendChild(r);st.push(r);styles.push(st);
+}
+function buildFonts(){
+  box.innerHTML='';styles=[];
+  if(pinned.length){
+    var ph=document.createElement('div');ph.className='ghead';ph.textContent='📌 釘選';
+    box.appendChild(ph);
+    pinned.forEach(addRow);
+  }
+  groups.forEach(function(g){
+    var names=g[1].filter(function(n){return pinned.indexOf(n)<0});
+    if(!names.length)return;
+    var h=document.createElement('div');h.className='ghead';h.textContent=g[0];
+    box.appendChild(h);
+    names.forEach(addRow);
   });
-});
+}
+buildFonts();
 function renderFonts(){
   var raw=$('t').value, v=raw||'ABC123';
   styles.forEach(function(st){
     st[2].children[1].textContent=st[1](v);
-    st[2].children[2].disabled=!raw;
+    st[2].children[3].disabled=!raw;
   });
 }
 
