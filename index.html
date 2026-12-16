@@ -31,10 +31,17 @@ button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:9px 14px;
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#222;color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:.92}
 button:disabled{opacity:.45;cursor:not-allowed}
+.ghead{font-size:13px;font-weight:600;color:var(--accent);margin:14px 0 2px}
+.ghead:first-child{margin-top:4px}
+.symcat{font-size:13px;font-weight:600;color:var(--accent);margin:12px 0 6px}
+.symcat:first-of-type{margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--chip);color:var(--text);padding:7px 12px;font-size:17px;border-radius:10px}
+.chip:active{opacity:.6}
 footer{text-align:center;color:var(--sub);font-size:12px;padding:4px 0 18px}
 .ex{font-size:12px;color:var(--sub)}
 @media (min-width:700px) and (orientation:portrait){main{max-width:760px;padding:24px}}
-@media (min-width:900px) and (orientation:landscape){main{max-width:980px;padding:20px 28px}#fonts{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}}
+@media (min-width:900px) and (orientation:landscape){main{max-width:980px;padding:20px 28px}#fonts{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}.ghead{grid-column:1/-1}}
 @media (max-width:430px){main{padding:12px}.row .name{width:64px}.out .val{font-size:23px}}
 </style>
 </head>
@@ -53,8 +60,12 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:4px 0 18px}
 <textarea id="t" placeholder="例：ABC123"></textarea>
 <div id="fonts" style="margin-top:8px"></div>
 </section>
+<section>
+<h2>表情符號與特殊符號</h2>
+<div id="symbols"></div>
+</section>
 </main>
-<footer>v1.0.1</footer>
+<footer>v1.0.2</footer>
 <div id="toast">已複製</div>
 
 <script>
@@ -155,49 +166,66 @@ function paren(s){return Array.from(s).map(function(c){
   return c}).join('')}
 function combine(ch){return function(s){return Array.from(s).map(function(c){return c===' '?c:c+ch}).join('')}}
 function fullwidth(s){return mk(0xFF21,0xFF41,0xFF10)(s).replace(/ /g,'\u3000')}
+function regional(s){return Array.from(s).map(function(c){
+  var k=c.toUpperCase().charCodeAt(0);
+  return (c.length===1&&k>=65&&k<=90)?cp(0x1F1E6+k-65):c}).join('')}
 
 var script={B:'ℬ',E:'ℰ',F:'ℱ',H:'ℋ',I:'ℐ',L:'ℒ',M:'ℳ',R:'ℛ',e:'ℯ',g:'ℊ',o:'ℴ'};
 var fraktur={C:'ℭ',H:'ℌ',I:'ℑ',R:'ℜ',Z:'ℨ'};
 var dbl={C:'ℂ',H:'ℍ',N:'ℕ',P:'ℙ',Q:'ℚ',R:'ℝ',Z:'ℤ'};
 
-var styles=[
- ['上標',sup],
- ['無襯線粗',mk(0x1D5D4,0x1D5EE,0x1D7EC)],
- ['下標',sub],
- ['粗體',mk(0x1D400,0x1D41A,0x1D7CE)],
- ['斜體',mk(0x1D434,0x1D44E,null,{h:'ℎ'})],
- ['粗斜體',mk(0x1D468,0x1D482,0x1D7CE)],
- ['草書',mk(0x1D49C,0x1D4B6,null,script)],
- ['粗草書',mk(0x1D4D0,0x1D4EA,0x1D7CE)],
- ['舊英文',mk(0x1D504,0x1D51E,null,fraktur)],
- ['粗舊英文',mk(0x1D56C,0x1D586,0x1D7CE)],
- ['外框',mk(0x1D538,0x1D552,0x1D7D8,dbl)],
- ['無襯線',mk(0x1D5A0,0x1D5BA,0x1D7E2)],
- ['無襯線斜',mk(0x1D608,0x1D622,0x1D7E2)],
- ['無襯線粗斜',mk(0x1D63C,0x1D656,0x1D7EC)],
- ['等寬',mk(0x1D670,0x1D68A,0x1D7F6)],
- ['全形',fullwidth],
- ['泡泡',circ],
- ['黑泡泡',negCirc],
- ['括號',paren],
- ['正方形',upperOnly(0x1F130)],
- ['黑正方形',upperOnly(0x1F170)],
- ['小型大寫',small],
- ['上下顛倒',flip],
- ['刪除線',combine('\u0336')],
- ['底線',combine('\u0332')],
- ['雙底線',combine('\u0333')],
- ['斜線穿過',combine('\u0338')],
- ['上線',combine('\u0305')]
+var styleMap={
+ '粗體':mk(0x1D400,0x1D41A,0x1D7CE),
+ '斜體':mk(0x1D434,0x1D44E,null,{h:'ℎ'}),
+ '粗斜體':mk(0x1D468,0x1D482,0x1D7CE),
+ '無襯線':mk(0x1D5A0,0x1D5BA,0x1D7E2),
+ '無襯線粗':mk(0x1D5D4,0x1D5EE,0x1D7EC),
+ '無襯線斜':mk(0x1D608,0x1D622,0x1D7E2),
+ '無襯線粗斜':mk(0x1D63C,0x1D656,0x1D7EC),
+ '等寬':mk(0x1D670,0x1D68A,0x1D7F6),
+ '全形':fullwidth,
+ '小型大寫':small,
+ '草書':mk(0x1D49C,0x1D4B6,null,script),
+ '粗草書':mk(0x1D4D0,0x1D4EA,0x1D7CE),
+ '舊英文':mk(0x1D504,0x1D51E,null,fraktur),
+ '粗舊英文':mk(0x1D56C,0x1D586,0x1D7CE),
+ '外框':mk(0x1D538,0x1D552,0x1D7D8,dbl),
+ '雙線字':mk(0x1D538,0x1D552,0x1D7D8,dbl),
+ '泡泡':circ,
+ '黑泡泡':negCirc,
+ '括號':paren,
+ '正方形':upperOnly(0x1F130),
+ '黑正方形':upperOnly(0x1F170),
+ '區域指示符':regional,
+ '上標':sup,
+ '下標':sub,
+ '上下顛倒':flip,
+ '刪除線':combine('\u0336'),
+ '底線':combine('\u0332'),
+ '雙底線':combine('\u0333'),
+ '斜線穿過':combine('\u0338'),
+ '上線':combine('\u0305')
+};
+var groups=[
+ ['粗體斜體類',['粗體','斜體','粗斜體','無襯線','無襯線粗','無襯線斜','無襯線粗斜','等寬','全形','小型大寫']],
+ ['裝飾類',['草書','粗草書','舊英文','粗舊英文','外框','雙線字']],
+ ['圈圈方塊類',['泡泡','黑泡泡','括號','正方形','黑正方形','區域指示符']],
+ ['上下標類',['上標','下標','上下顛倒']],
+ ['劃線類',['刪除線','底線','雙底線','斜線穿過','上線']]
 ];
-
+var styles=[];
 var box=$('fonts');
-styles.forEach(function(st){
-  var r=document.createElement('div');r.className='row';
-  r.innerHTML='<div class="name"></div><div class="txt"></div><button>複製</button>';
-  r.children[0].textContent=st[0];
-  r.children[2].onclick=function(){copyText(r.children[1].textContent)};
-  box.appendChild(r);st.push(r);
+groups.forEach(function(g){
+  var h=document.createElement('div');h.className='ghead';h.textContent=g[0];
+  box.appendChild(h);
+  g[1].forEach(function(name){
+    var st=[name,styleMap[name]];
+    var r=document.createElement('div');r.className='row';
+    r.innerHTML='<div class="name"></div><div class="txt"></div><button>複製</button>';
+    r.children[0].textContent=name;
+    r.children[2].onclick=function(){copyText(r.children[1].textContent)};
+    box.appendChild(r);st.push(r);styles.push(st);
+  });
 });
 function renderFonts(){
   var raw=$('t').value, v=raw||'ABC123';
@@ -206,6 +234,27 @@ function renderFonts(){
     st[2].children[2].disabled=!raw;
   });
 }
+
+/* 表情符號與特殊符號 */
+var symbolGroups=[
+ ['愛心星星',['♥','♡','❤️','💖','💕','✨','⭐','🌟','✦','✧','★','☆']],
+ ['箭頭',['→','←','↑','↓','↔','⇒','➜','➤','⬆️','⬇️','↺','↻']],
+ ['音樂',['♪','♫','♬','♩','🎵','🎶','𝄞','🎧']],
+ ['常用符號',['✓','✗','☀️','☁️','☂️','⚡','✈️','☎️','✉️','⚠️','♻️','°','℃','©','®','™']],
+ ['顏文字',['(◕‿◕)','(≧▽≦)','(´∀`)','(・∀・)','(¬_¬)','¯\\_(ツ)_/¯','(╯°□°)╯︵ ┻━┻','(づ￣ ³￣)づ','(｡♥‿♥｡)','(ಥ_ಥ)']]
+];
+var symBox=$('symbols');
+symbolGroups.forEach(function(g){
+  var h=document.createElement('div');h.className='symcat';h.textContent=g[0];
+  symBox.appendChild(h);
+  var wrap=document.createElement('div');wrap.className='chips';
+  g[1].forEach(function(sym){
+    var b=document.createElement('button');b.className='chip';b.textContent=sym;
+    b.onclick=function(){copyText(sym)};
+    wrap.appendChild(b);
+  });
+  symBox.appendChild(wrap);
+});
 $('t').addEventListener('input',renderFonts);
 renderDate();renderFonts();
 </script>
