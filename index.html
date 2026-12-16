@@ -65,7 +65,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:4px 0 18px}
 <div id="symbols"></div>
 </section>
 </main>
-<footer>v1.0.4</footer>
+<footer>v1.0.5</footer>
 <div id="toast">已複製</div>
 
 <script>
@@ -108,7 +108,7 @@ function convertDates(s){
 }
 function renderDate(){
   var v=$('d').value;
-  $('dout').textContent=v?convertDates(v):'㋀㏠（範例）';
+  $('dout').textContent=v?convertDates(v):'㋀㏠';
   $('dcopy').disabled=!v;
 }
 $('d').addEventListener('input',renderDate);
@@ -230,7 +230,7 @@ groups.forEach(function(g){
 function renderFonts(){
   var raw=$('t').value, v=raw||'ABC123';
   styles.forEach(function(st){
-    st[2].children[1].textContent=st[1](v)+(raw?'':'（範例）');
+    st[2].children[1].textContent=st[1](v);
     st[2].children[2].disabled=!raw;
   });
 }
