@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>日期符號與字體產生器</title>
-<link rel="icon" type="image/png" sizes="512x512" href="icon512-v106.png?v=1.0.8">
-<link rel="apple-touch-icon" sizes="180x180" href="icon180-v106.png?v=1.0.8">
-<link rel="manifest" href="manifest.json?v=1.0.8">
+<link rel="icon" type="image/png" sizes="512x512" href="icon512-v106.png?v=1.0.9">
+<link rel="apple-touch-icon" sizes="180x180" href="icon180-v106.png?v=1.0.9">
+<link rel="manifest" href="manifest.json?v=1.0.9">
 <meta name="apple-mobile-web-app-title" content="字體產生器">
 <meta name="theme-color" content="#f9e5b7">
 
@@ -56,7 +56,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:4px calc(16px +
 
 <section>
 <h2>日期轉換</h2>
-<textarea id="d" placeholder="例：0101、12月16日、12/16、2026-12-16"></textarea>
+<textarea id="d" placeholder="例：0101、12月16日、12/16"></textarea>
 <div class="out"><div class="val" id="dout"></div><button id="dcopy">複製</button></div>
 </section>
 
@@ -70,7 +70,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:4px calc(16px +
 <div id="symbols"></div>
 </section>
 </main>
-<footer>v1.0.8</footer>
+<footer>v1.0.9</footer>
 <div id="toast">已複製</div>
 
 <script>
@@ -93,9 +93,13 @@ function validDate(y,m,d){
 }
 function dateSym(m,d){return cp(0x32C0+m-1)+cp(0x33E0+d-1)}
 function convertDates(s){
+  s=s.replace(/(?<!\d)(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/g,function(all,y,m,d){
+    y=+y;m=+m;d=+d;
+    return validDate(y,m,d)?dateSym(m,d):all;
+  });
   s=s.replace(/(?<!\d)(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?!\d)/g,function(all,y,m,d){
     y=+y;m=+m;d=+d;
-    return validDate(y,m,d)?y+'年'+dateSym(m,d):all;
+    return validDate(y,m,d)?dateSym(m,d):all;
   });
   s=s.replace(/(?<!\d)(\d{1,2})\s*月\s*(\d{1,2})\s*日/g,function(all,m,d){
     m=+m;d=+d;
