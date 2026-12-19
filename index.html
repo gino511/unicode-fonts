@@ -4,47 +4,50 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>日期符號與字體產生器</title>
-<link rel="icon" type="image/png" sizes="512x512" href="icon512-v106.png?v=1.0.7">
-<link rel="apple-touch-icon" sizes="180x180" href="icon180-v106.png?v=1.0.7">
-<link rel="manifest" href="manifest.json?v=1.0.7">
+<link rel="icon" type="image/png" sizes="512x512" href="icon512-v106.png?v=1.0.8">
+<link rel="apple-touch-icon" sizes="180x180" href="icon180-v106.png?v=1.0.8">
+<link rel="manifest" href="manifest.json?v=1.0.8">
 <meta name="apple-mobile-web-app-title" content="字體產生器">
 <meta name="theme-color" content="#f9e5b7">
 
 <style>
-:root{--bg:#faf9f6;--card:#fff;--text:#1f1e1b;--sub:#6f6c66;--line:#e4e1da;--accent:#c2562d;--chip:#f1eee8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#faf9f6;--card:#fff;--text:#1f1e1b;--sub:#6f6c66;--line:#e4e1da;--accent:#c2562d;--chip:#f1eee8;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#1b1a18;--card:#262522;--text:#efece6;--sub:#a29e96;--line:#3a3834;--accent:#e8845c;--chip:#31302c;color-scheme:dark}}
 *{box-sizing:border-box}
+html,body{width:100%;max-width:100%;overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
-main{max-width:640px;margin:0 auto;padding:16px}
+main{width:100%;max-width:640px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
 h1{font-size:20px;margin:8px 0 14px}
 h2{font-size:15px;margin:0 0 8px;color:var(--sub);font-weight:600}
-section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px}
-textarea{width:100%;min-height:64px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);resize:vertical}
-.out{display:flex;gap:8px;align-items:center;margin-top:10px}
-.out .val{flex:1;font-size:26px;min-height:42px;word-break:break-all;padding:6px 10px;background:var(--chip);border-radius:10px;white-space:pre-wrap}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px;min-width:0;max-width:100%}
+textarea{display:block;width:100%;max-width:100%;min-height:64px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);resize:vertical}
+.out{display:flex;gap:8px;align-items:center;margin-top:10px;min-width:0}
+.out .val{flex:1 1 auto;min-width:0;font-size:26px;min-height:42px;word-break:break-all;padding:6px 10px;background:var(--chip);border-radius:10px;white-space:pre-wrap}
+.out button{flex:none}
 button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:9px 14px;background:var(--accent);color:#fff}
-.row{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.row{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);min-width:0}
 .row:first-of-type{border-top:0}
 .row .name{width:78px;flex:none;font-size:12px;color:var(--sub)}
-.row .txt{flex:1;font-size:19px;word-break:break-all;min-height:28px}
+.row .txt{flex:1 1 auto;min-width:0;font-size:19px;word-break:break-all;min-height:28px}
+.row button{flex:none}
 .row button{background:var(--chip);color:var(--text);padding:6px 12px;font-size:14px}
 .row .pin{background:transparent;padding:6px 4px;font-size:16px;line-height:1}
 .row .pin.off{opacity:.3;filter:grayscale(1)}
-#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#222;color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px) - 32px);background:#222;color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:.92}
 button:disabled{opacity:.45;cursor:not-allowed}
 .ghead{font-size:13px;font-weight:600;color:var(--accent);margin:14px 0 2px}
 .ghead:first-child{margin-top:4px}
 .symcat{font-size:13px;font-weight:600;color:var(--accent);margin:12px 0 6px}
 .symcat:first-of-type{margin-top:2px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:var(--chip);color:var(--text);padding:7px 12px;font-size:17px;border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;min-width:0;max-width:100%}
+.chip{background:var(--chip);color:var(--text);padding:7px 12px;font-size:17px;border-radius:10px;max-width:100%;word-break:break-all}
 .chip:active{opacity:.6}
-footer{text-align:center;color:var(--sub);font-size:12px;padding:4px 0 18px}
+footer{text-align:center;color:var(--sub);font-size:12px;padding:4px calc(16px + env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
 .ex{font-size:12px;color:var(--sub)}
-@media (min-width:700px) and (orientation:portrait){main{max-width:760px;padding:24px}}
-@media (min-width:900px) and (orientation:landscape){main{max-width:980px;padding:20px 28px}#fonts{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}.ghead{grid-column:1/-1}}
-@media (max-width:430px){main{padding:12px}.row .name{width:64px}.out .val{font-size:23px}}
+@media (min-width:700px) and (orientation:portrait){main{max-width:760px;padding:calc(24px + env(safe-area-inset-top,0px)) calc(24px + env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) calc(24px + env(safe-area-inset-left,0px))}}
+@media (min-width:900px) and (orientation:landscape){main{max-width:980px;padding:calc(20px + env(safe-area-inset-top,0px)) calc(28px + env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) calc(28px + env(safe-area-inset-left,0px))}#fonts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px}.ghead{grid-column:1/-1}}
+@media (max-width:430px){main{padding:calc(12px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))}.row .name{width:64px}.out .val{font-size:23px}}
 </style>
 </head>
 <body>
@@ -67,7 +70,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:4px 0 18px}
 <div id="symbols"></div>
 </section>
 </main>
-<footer>v1.0.7</footer>
+<footer>v1.0.8</footer>
 <div id="toast">已複製</div>
 
 <script>
